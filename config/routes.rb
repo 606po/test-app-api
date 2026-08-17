@@ -9,4 +9,10 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
+
+  # Монтируем Grape API
+  mount API::Base => '/'
+
+  # Swagger UI через собственный контроллер
+  get '/swagger', to: 'swagger#index'
 end
