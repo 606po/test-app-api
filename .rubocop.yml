@@ -1,0 +1,38 @@
+plugins:
+  - rubocop-rails
+  - rubocop-rspec
+  - rubocop-factory_bot
+
+AllCops:
+  SuggestExtensions: false
+  Exclude:
+    - 'bin/**/*'          # Игнорируем служебные скрипты (bundle, rake, setup)
+    - 'vendor/**/*'
+    - 'node_modules/**/*'
+    - 'db/schema.rb'
+    - 'db/migrate/**/*'   # Опционально: миграции часто игнорируют
+  NewCops: disable        # Не ругаться на новые правила, которые добавились в свежих версиях RuboCop
+
+# --- Отключаем проверки длины блоков для API и конфигов ---
+Metrics/BlockLength:
+  Exclude:
+    - 'app/api/**/*'      # Grape API (ваши namespace'ы)
+    - 'config/**/*'       # Роуты и конфиги Rails
+    - 'spec/**/*'         # Тесты (блоки describe/context часто длинные)
+
+Rails/OutputSafety:
+  Exclude:
+    - 'app/controllers/swagger_controller.rb'
+
+# --- Немного смягчаем метрики (опционально) ---
+Metrics/MethodLength:
+  Max: 15                 # Увеличиваем лимит строк в методе с 10 до 15
+
+Metrics/CyclomaticComplexity:
+  Max: 8                  # Увеличиваем лимит цикломатической сложности с 7 до 8
+
+Metrics/PerceivedComplexity:
+  Max: 9
+
+Layout/LineLength:
+  Max: 140                # Увеличиваем длину строки с 120 до 140

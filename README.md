@@ -1,24 +1,34 @@
 # README
 
-This README would normally document whatever steps are necessary to get the
-application up and running.
+Запуск всех сервисов
+docker-compose up -d
 
-Things you may want to cover:
+Остановка сервисов
+docker-compose down
 
-* Ruby version
+Остановка с удалением volumes
+docker-compose down -v
 
-* System dependencies
+Пересборка образов
+docker-compose up -d --build
 
-* Configuration
+Просмотр логов
+docker-compose logs -f web
 
-* Database creation
+Вход в контейнер
+docker-compose exec api bash
 
-* Database initialization
+Запуск Rails консоли
+docker-compose exec api rails c
 
-* How to run the test suite
+Запуск тестов
+docker-compose exec api rspec
 
-* Services (job queues, cache servers, search engines, etc.)
+Миграции
+docker-compose exec api rails db:migrate
 
-* Deployment instructions
+Создание миграции
+docker-compose exec api rails g migration AddNameToUsers name:string
 
-* ...
+Создание модели
+docker-compose exec api rails g model User name:string email:string
