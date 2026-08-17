@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # Сервис базы данных PostgreSQL
+  db:
+    image: postgres:15-alpine
+    container_name: test-app_api_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: test_api_development
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Сервис Redis
+  redis:
+    image: redis:7-alpine
+    container_name: test-app_api_redis
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Сервис Rails приложения
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: test-app_api
+    command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails s -p 3000 -b '0.0.0.0'"
+    volumes:
+      - .:/app
+      - bundle_cache:/app/vendor/bundle
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/test_api_development
+      - REDIS_URL=redis://redis:6379/0
+      - RAILS_ENV=development
+    env_file:
+      - .env
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app_network
+    stdin_open: true
+    tty: true
+
+#Volumes для хранения данных
+volumes:
+  postgres_data:
+  redis_data:
+  bundle_cache:
+
+# Сеть для взаимодействия сервисов
+networks:
+  app_network:
+    driver: bridge
